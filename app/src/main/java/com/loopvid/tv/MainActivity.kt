@@ -15,6 +15,7 @@ import androidx.media3.ui.PlayerView
 class MainActivity : Activity() {
     private var player: ExoPlayer? = null
     private var playerView: PlayerView? = null
+    private var isForeground = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,16 +34,21 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        isForeground = true
         window.decorView.systemUiVisibility = IMMERSIVE_FLAGS
         val activePlayer = player
         if (activePlayer == null) {
             initialisePlayer()
         } else {
-            activePlayer.playWhenReady = true
+            if (activePlayer.playbackState == Player.STATE_ENDED) {
+                activePlayer.seekToDefaultPosition()
+            }
+            activePlayer.play()
         }
     }
 
     override fun onPause() {
+        isForeground = false
         player?.playWhenReady = false
         super.onPause()
     }
@@ -70,6 +76,9 @@ class MainActivity : Activity() {
                     activePlayer.playbackState == Player.STATE_ENDED ||
                     !activePlayer.isPlaying)
             ) {
+                if (activePlayer.playbackState == Player.STATE_ENDED) {
+                    activePlayer.seekToDefaultPosition()
+                }
                 activePlayer.play()
                 return true
             }
@@ -89,6 +98,14 @@ class MainActivity : Activity() {
         val newPlayer = ExoPlayer.Builder(this).build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
             addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_ENDED && isForeground) {
+                        Log.i(TAG, "Playback ended in foreground; restarting video.")
+                        seekToDefaultPosition()
+                        play()
+                    }
+                }
+
                 override fun onPlayerError(error: PlaybackException) {
                     Log.e(TAG, "Bundled video playback failed.", error)
                 }
