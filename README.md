@@ -14,7 +14,7 @@ Use Android Studio with JDK 17 and Android SDK 35 installed, and run the `:app:a
 gradle :app:assembleDebug
 ```
 
-The project targets Android TV, with minimum SDK 23. The target SDK and supported device fleet should be reviewed before release.
+The project targets Android TV, with target SDK 35 and minimum SDK 23. Confirm compatibility with the intended device fleet before release.
 
 The `workflow_dispatch` action provides a manual validation run. It runs the unit-test and debug-APK build tasks without using signing secrets or publishing a release. On pushes to `main`, the workflow runs the same validation-only tasks while the repository Actions variable `RELEASE_ENABLED` is not exactly `true`.
 

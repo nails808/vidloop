@@ -15,7 +15,7 @@ android {
     defaultConfig {
         applicationId = "com.loopvid.tv"
         minSdk = 23
-        targetSdk = 28
+        targetSdk = 35
         versionCode = providers.environmentVariable("VERSION_CODE").orElse("1").get().toInt()
         versionName = providers.environmentVariable("VERSION_NAME").orElse("1.0").get()
     }

@@ -68,7 +68,7 @@ The requested automation is a GitHub Actions workflow triggered by pushes to `ma
 ### Build prerequisites and versioning
 
 - Add and commit the Gradle Wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`, and wrapper properties) pinned to a Gradle version compatible with AGP 8.7.3. Validate the wrapper JAR and distribution checksum; CI must use the wrapper, not a runner-global Gradle installation.
-- Use a pinned Temurin JDK 17 and Android SDK setup in CI. Build `:app:assembleRelease`; retain the resulting APK path as the release asset. The existing `targetSdk = 28` is unusually old and must be reviewed against the intended device fleet and current distribution requirements before publishing.
+- Use a pinned Temurin JDK 17 and Android SDK setup in CI. Build `:app:assembleRelease`; retain the resulting APK path as the release asset. The app uses `compileSdk = 35`, `targetSdk = 35`, and `minSdk = 23`; verify compatibility with the intended device fleet and current distribution requirements before publishing.
 - Replace the hard-coded release version with CI-injected `versionCode` and `versionName`. Derive a monotonically increasing code from GitHub Actions run number (or another explicitly chosen monotonic scheme), and a unique human-readable version such as `1.0.<run_number>`. Use the same value for the release tag (`v<versionName>`), release title, and APK metadata. Fail if the generated tag already exists; do not silently overwrite a published release. Retries should either reuse the original run's version/tag safely or be deliberately rerun as a new version.
 - The bundled `app/src/main/res/raw/video.mp4` is present in the current checkout; CI should build that committed asset. Validate repository size/large-file suitability before pushing it to GitHub.
 
@@ -95,5 +95,5 @@ Before enabling releases, test the workflow on a non-publishing branch or with r
 
 1. Bobby must provide/confirm the production keystore and signing-key ownership, and configure the four secrets above. Do not generate or assume a signing identity on Bobby's behalf.
 2. Confirm whether `versionName` should follow the suggested `1.0.<run_number>` scheme, or provide a versioning policy. Confirm whether every push to `main`, including documentation-only changes, should publish.
-3. Review target SDK 28 and confirm release compatibility requirements for the intended Android TV fleet.
+3. Confirm release compatibility requirements for the intended Android TV fleet with target SDK 35 and minimum SDK 23.
 4. Repository creation and push require an authenticated GitHub account with permission to create the private `vidloop` repository. Keep GitHub credentials out of the repository and workflow.
