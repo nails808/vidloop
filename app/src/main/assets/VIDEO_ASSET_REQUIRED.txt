@@ -1,0 +1,2 @@
+The video asset is intentionally not included in this source tree.
+Add your video at app/src/main/res/raw/video.mp4, then rebuild.
