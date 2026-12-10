@@ -69,7 +69,7 @@ CI installs Temurin JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 
 
 When repository variable `RELEASE_ENABLED` is `true`, a push to `main` builds `:app:assembleRelease`, verifies the APK signature with `apksigner`, and creates a latest GitHub Release. The run number supplies `versionCode`, `versionName = 1.0.<run number>`, and tag `v1.0.<run number>`. Existing tags fail rather than being overwritten.
 
-The release keystore is supplied through the four GitHub Actions signing secrets and decoded only into the runner's temporary directory. Signing material, passwords and tokens must never be committed. Keep an offline backup of the release keystore: the updater and Android itself require certificate continuity for upgrades.
+The release keystore is supplied through the four GitHub Actions signing secrets (currently the imported PWall keystore; format selected by the `ANDROID_KEYSTORE_TYPE` repository variable, default PKCS12) and decoded only into the runner's temporary directory. Signing material, passwords and tokens must never be committed. Keep an offline backup of the release keystore: the updater and Android itself require certificate continuity for upgrades.
 
 ## Verification checklist
 

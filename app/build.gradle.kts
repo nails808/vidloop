@@ -7,6 +7,8 @@ val releaseKeystoreFile = providers.environmentVariable("ANDROID_KEYSTORE_FILE")
 val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
 val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orNull
 val releaseKeyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").orNull
+val releaseKeystoreType = providers.environmentVariable("ANDROID_KEYSTORE_TYPE").orNull
+    ?.takeIf { it.isNotBlank() } ?: "PKCS12"
 
 android {
     namespace = "com.loopvid.tv"
@@ -29,7 +31,7 @@ android {
                 releaseKeyPassword != null
             ) {
                 storeFile = file(releaseKeystoreFile)
-                storeType = "PKCS12"
+                storeType = releaseKeystoreType
                 storePassword = releaseKeystorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
