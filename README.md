@@ -4,7 +4,15 @@ A fullscreen Android TV app that automatically and continuously plays one bundle
 
 ## Add the video
 
-The video binary is intentionally not included. **Drop your video at `app/src/main/res/raw/video.mp4`** (create the `raw` directory if needed), then build the app. Keep the filename exactly `video.mp4`; Android resource filenames must be lowercase. The app logs a clear error and remains on a clean black screen if the asset is missing or cannot be decoded.
+The bundled video lives at **`app/src/main/res/raw/video.mp4`**. To change it, replace that file and build a new release. Keep the filename exactly `video.mp4`; Android resource filenames must be lowercase. The app logs a clear error and remains on a clean black screen if the asset is missing or cannot be decoded.
+
+## Automatic updates
+
+On each fresh app launch, Loopvid queries the latest release in the public `nails808/vidloop` GitHub repository. If the release tag is numerically newer than the installed `versionName`, the app downloads `app-release.apk` over HTTPS, verifies its SHA-256 digest when GitHub provides one, checks the application ID and signing certificate, and opens Android's package installer.
+
+Loopvid has no custom update GUI. Android may display its system install confirmation and may first require **Install unknown apps** permission for Loopvid. After granting that permission, reopen Loopvid to continue the update. A normal sideloaded app cannot perform a completely silent install without privileged Device Owner access. Updates require the same signing certificate as the installed app; a debug installation cannot update directly to a differently signed release.
+
+Update failures, including GitHub rate limits or unavailable networking, are logged and do not interrupt normal video playback. The app does not contain a GitHub token. This self-update distribution is intended for GitHub Releases rather than Google Play.
 
 ## Build
 
@@ -29,7 +37,7 @@ Once enabled, each push to `main` builds a signed release APK and publishes it a
 
 Do not enable `RELEASE_ENABLED` until the validation run is known good and the signing secrets below are configured. The workflow uses the monotonically increasing GitHub Actions run number for `versionCode`, `versionName` (`1.0.<run number>`) and tag (`v1.0.<run number>`). A release/tag conflict fails rather than replacing a previous release. The workflow requires Gradle 8.9, JDK 17 and Android SDK 35/build-tools 35.0.0.
 
-Before enabling the workflow, create a dedicated Android release keystore in PKCS12 format (for example, `release.p12`), keep a secure offline backup, and confirm that you control the signing identity. Losing this key prevents updates to installations signed with it. In the private repository, open **Settings → Secrets and variables → Actions → New repository secret** and configure all four secrets:
+Before enabling the workflow, create a dedicated Android release keystore in PKCS12 format (for example, `release.p12`), keep a secure offline backup, and confirm that you control the signing identity. Losing this key prevents updates to installations signed with it. In the repository, open **Settings → Secrets and variables → Actions → New repository secret** and configure all four secrets:
 
 - `ANDROID_KEYSTORE_BASE64`: base64-encoded contents of the keystore file (for example, create it locally with `base64 < release.p12`, then paste the output).
 - `ANDROID_KEYSTORE_PASSWORD`: keystore password.
