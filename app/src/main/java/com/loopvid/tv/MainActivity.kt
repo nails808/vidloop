@@ -1,9 +1,11 @@
 package com.loopvid.tv
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.app.Activity
 import android.view.KeyEvent
@@ -23,6 +25,7 @@ class MainActivity : Activity() {
     private var lastWatchdogPosition = -1L
     private var stalledTicks = 0
     private var errorRestartCount = 0
+    private val modeToggleTracker = DigitSequenceTracker()
     private val watchdogHandler = Handler(Looper.getMainLooper())
     private val delayedErrorRestart = Runnable { restartPlayback() }
     private val playbackWatchdog = object : Runnable {
@@ -88,6 +91,17 @@ class MainActivity : Activity() {
         if (hasFocus) {
             window.decorView.systemUiVisibility = IMMERSIVE_FLAGS
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            val digit = digitForKeyCode(event.keyCode)
+            if (digit != null && modeToggleTracker.onDigit(digit, SystemClock.uptimeMillis())) {
+                startActivity(Intent(this, AltModeActivity::class.java))
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

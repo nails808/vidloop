@@ -22,3 +22,6 @@ keystore.properties
 
 # Operating system files
 .DS_Store
+
+# Local reference clone of PWall (integrated source lives in app/src/main)
+PWall/

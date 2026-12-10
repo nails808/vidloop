@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Loopvid</string>
+    <string name="search_hint">Search term…</string>
+    <string name="play">Play</string>
 </resources>

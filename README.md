@@ -14,6 +14,16 @@ Loopvid has no custom update GUI. Android may display its system install confirm
 
 Update failures, including GitHub rate limits or unavailable networking, are logged and do not interrupt normal video playback. The app does not contain a GitHub token. This self-update distribution is intended for GitHub Releases rather than Google Play.
 
+## Alt mode (hidden 1337 toggle)
+
+Loopvid has a hidden second mode, **altmode**, integrated from the PWall app: a search panel that streams shuffled HLS videos with quality fallback, next/previous/play-pause remote controls, and Back to leave playback.
+
+- In the normal looping-video screen, press **1 → 3 → 3 → 7** on the TV remote to enter altmode.
+- In altmode, press **1 → 3 → 3 → 7** again to return to the original bundled looping video.
+- The sequence resets if more than 3 seconds pass between digits or a wrong digit is pressed.
+
+The PWall functionality was copied into this app as `AltModeActivity`. The reference clone at `PWall/` is local-only (see `.gitignore`) and is not committed to this repository; neither are PWall's signing keystore or credentials. Loopvid releases keep using Loopvid's own CI signing secrets, so automatic updates remain valid.
+
 ## Build
 
 Use Android Studio with JDK 17 and Android SDK 35 installed, and run the `:app:assembleDebug` Gradle task. CI installs Gradle 8.9 (compatible with the project's Android Gradle Plugin 8.7.3) because this repository does not include a Gradle wrapper.

@@ -27,6 +27,12 @@ loopvid/
 
 Replace `app/src/main/res/raw/video.mp4` to change the bundled media. Android resource names must remain lowercase. If the resource is missing or cannot be decoded, the app logs an error instead of displaying app UI.
 
+## Alt mode (hidden 1337 toggle)
+
+The app integrates PWall's functionality as `AltModeActivity`, a separate activity in the same signed APK: a search panel that fetches shuffled results, resolves HLS streams, and plays them fullscreen with quality fallback and next/previous/play-pause remote controls. The reference clone lives in the local-only `PWall/` directory (git-ignored); only the integrated source is committed, and PWall's own signing keystore/credentials are never copied — releases use Loopvid's CI signing secrets.
+
+A shared `DigitSequenceTracker` watches remote digit keys (including numpad keys) in both activities. Entering **1-3-3-7** in the looping-video activity launches altmode; entering it again in altmode finishes the activity and returns to the bundled looping video. Progress resets after a gap of more than 3 seconds between digits or on a wrong digit (a `1` starts a new attempt). Digits are intercepted only when the sequence completes, so altmode search input keeps working normally.
+
 ## Playback and interaction
 
 - Render one `PlayerView` filling the activity, disable its controller and buffering indicator, and apply immersive fullscreen flags.
