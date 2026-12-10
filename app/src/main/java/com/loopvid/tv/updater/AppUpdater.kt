@@ -222,7 +222,7 @@ internal class AppUpdater(private val activity: Activity) {
     private companion object {
         const val TAG = "LoopvidUpdater"
         const val LATEST_RELEASE_URL = "https://api.github.com/repos/nails808/vidloop/releases/latest"
-        const val RELEASE_APK_NAME = "app-release.apk"
+        const val RELEASE_APK_NAME = "loopvid.apk"
         const val APK_MIME_TYPE = "application/vnd.android.package-archive"
     }
 }

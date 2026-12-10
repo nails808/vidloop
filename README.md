@@ -8,7 +8,7 @@ The bundled video lives at **`app/src/main/res/raw/video.mp4`**. To change it, r
 
 ## Automatic updates
 
-On each fresh app launch, Loopvid queries the latest release in the public `nails808/vidloop` GitHub repository. If the release tag is numerically newer than the installed `versionName`, the app downloads `app-release.apk` over HTTPS, verifies its SHA-256 digest when GitHub provides one, checks the application ID and signing certificate, and opens Android's package installer.
+On each fresh app launch, Loopvid queries the latest release in the public `nails808/vidloop` GitHub repository. If the release tag is numerically newer than the installed `versionName`, the app downloads `loopvid.apk` over HTTPS, verifies its SHA-256 digest when GitHub provides one, checks the application ID and signing certificate, and opens Android's package installer.
 
 Loopvid has no custom update GUI. Android may display its system install confirmation and may first require **Install unknown apps** permission for Loopvid. After granting that permission, reopen Loopvid to continue the update. A normal sideloaded app cannot perform a completely silent install without privileged Device Owner access. Updates require the same signing certificate as the installed app; a debug installation cannot update directly to a differently signed release.
 
@@ -34,14 +34,14 @@ gradle :app:assembleDebug
 
 The project targets Android TV, with target SDK 35 and minimum SDK 23. Confirm compatibility with the intended device fleet before release.
 
-The `workflow_dispatch` action provides a manual validation run. It runs the unit-test and debug-APK build tasks without using signing secrets or publishing a release. On pushes to `main`, the workflow runs the same validation-only tasks while the repository Actions variable `RELEASE_ENABLED` is not exactly `true`.
+The `workflow_dispatch` action provides a manual validation run. It runs the unit tests and builds a signed release APK (using the signing secrets) without publishing a release. On pushes to `main`, the workflow runs the same validation-only tasks while the repository Actions variable `RELEASE_ENABLED` is not exactly `true`.
 
 ## Signed GitHub releases
 
 Once enabled, each push to `main` builds a signed release APK and publishes it as the latest GitHub Release. Before enablement, pushes to `main` only run validation: they do not use signing secrets or publish a release. To safely bootstrap CI:
 
 1. Configure the four signing secrets below, then push the workflow to `main` with `RELEASE_ENABLED` unset (or set to anything other than `true`).
-2. Confirm the `main` push workflow completes successfully, including both unit tests and the debug APK build. You can also run the `workflow_dispatch` validation manually.
+2. Confirm the `main` push workflow completes successfully, including both unit tests and the signed release APK build. You can also run the `workflow_dispatch` validation manually.
 3. In the repository, open **Settings → Secrets and variables → Actions → Variables → New repository variable** and set `RELEASE_ENABLED` to the exact value `true`.
 4. Make a new push to `main`. That push runs the signed release job and publishes the APK. Subsequent pushes to `main` also release; manual dispatch continues to run validation only.
 
@@ -54,4 +54,4 @@ The repository signing secrets currently hold the imported PWall release keystor
 - `ANDROID_KEY_ALIAS`: key alias in the keystore.
 - `ANDROID_KEY_PASSWORD`: password for that key.
 
-Do not commit the keystore, passwords, or encoded keystore. The workflow decodes the base64 secret to a mode-restricted keystore file under the runner's temporary directory (format selected by the `ANDROID_KEYSTORE_TYPE` repository variable, default PKCS12), passes only the file path and required credentials to Gradle, verifies the resulting APK signature, then removes the temporary file even if the job fails. The Gradle release task fails if a required signing value or keystore file is missing; no debug or unsigned fallback is used. Signing secrets are only referenced in the `main` push release job and are not exposed to manual validation runs. Verify the APK and test install/upgrade on the target TV hardware before relying on a production release.
+Do not commit the keystore, passwords, or encoded keystore. The workflow decodes the base64 secret to a mode-restricted keystore file under the runner's temporary directory (format selected by the `ANDROID_KEYSTORE_TYPE` repository variable, default PKCS12), passes only the file path and required credentials to Gradle, verifies the resulting APK signature, then removes the temporary file even if the job fails. The Gradle release task fails if a required signing value or keystore file is missing; no debug or unsigned fallback is used. Signing secrets are used by the release job and by validation builds to produce a signed release APK; validation never publishes a release. Verify the APK and test install/upgrade on the target TV hardware before relying on a production release.

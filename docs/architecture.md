@@ -47,7 +47,7 @@ On every fresh activity launch, `AppUpdater` queries `https://api.github.com/rep
 
 For a newer release, the app:
 
-1. Finds the `app-release.apk` asset and downloads it over HTTPS to the private update cache.
+1. Finds the `loopvid.apk` asset and downloads it over HTTPS to the private update cache.
 2. Verifies the asset's GitHub-provided SHA-256 digest when available.
 3. Uses Android package metadata to verify the application ID, a newer embedded version, and the same signing certificate as the installed app.
 4. Grants the system package installer read access through a non-exported `FileProvider` and opens the installer.
@@ -65,7 +65,7 @@ Network/API failures, GitHub rate limits, malformed responses, integrity failure
 
 ## Build, CI and release
 
-CI installs Temurin JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0. `workflow_dispatch` runs `:app:testDebugUnitTest` and `:app:assembleDebug` without signing or publishing.
+CI installs Temurin JDK 17, Gradle 8.9, Android SDK platform 35 and build-tools 35.0.0. `workflow_dispatch` runs `:app:testDebugUnitTest` and `:app:assembleRelease` (signed, using the repository secrets) without publishing.
 
 When repository variable `RELEASE_ENABLED` is `true`, a push to `main` builds `:app:assembleRelease`, verifies the APK signature with `apksigner`, and creates a latest GitHub Release. The run number supplies `versionCode`, `versionName = 1.0.<run number>`, and tag `v1.0.<run number>`. Existing tags fail rather than being overwritten.
 
@@ -73,7 +73,7 @@ The release keystore is supplied through the four GitHub Actions signing secrets
 
 ## Verification checklist
 
-1. Run unit tests and a debug build in CI before merging changes.
+1. Run unit tests and a signed release build in CI before merging changes.
 2. Verify a signed release build, signature, package ID and increasing version metadata.
 3. On the target TV, confirm multiple complete video loops, foreground/background recovery, Enter/DPAD behaviour, fullscreen playback and Back exit.
 4. Install an older signed release, reopen it with networking available, and confirm the newer APK downloads and Android's installer opens.
